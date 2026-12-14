@@ -1,0 +1,4 @@
+interface:
+  display_name: "工程制图交互讲题"
+  short_description: "读懂工程制图题图，建立准确投影模型，生成可全屏操作的分步学习页"
+  default_prompt: "使用 $engineering-drawing-tutor 结合这张工程制图题图制作可交互的分步讲解。"
