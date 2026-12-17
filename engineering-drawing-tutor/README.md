@@ -41,3 +41,10 @@ python scripts/build.py examples/visibility.js lesson.html
 增加独立局部讲解和返回恢复，合并相邻遮挡区间，改用左键指针捕获判断滚轮缩放。保留逐步绘制和默认展开。
 
 尚未指定开源许可证。
+
+## 2026 课程复习
+
+- [六章考点与考场检查](references/final-2026.md)
+- [九类作图方法与常见误判](references/methods.md)
+
+示例演示逐步卷面自查。模型可选用字符串数组 examChecks，与 lessons 一一对应。旧模型不提供此数组时隐藏自查栏。作图依据按题目和课程要求核对，题目明确允许量图时才从原页取值。

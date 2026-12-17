@@ -38,3 +38,5 @@ function paint(i,g,s){
  ])
 }
 $('planes').parentElement.hidden=true;
+
+const examChecks=['确认两端是投影边界，勿误标为空间交点。','两点须在同一视线上，且分别属于待判线和遮挡面。','沿同一联系线比较深度，并确认段内没有穿面点。','只将板内被挡段改成细虚线，外侧保持粗实线。'];

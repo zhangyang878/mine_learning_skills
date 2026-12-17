@@ -15,7 +15,7 @@ main.ex svg,main svg{height:clamp(440px,56vh,890px)}
 </section><section id="lesson"><nav id=steps></nav>
 <div class="row between"><h2 id=heading></h2><div class=row><button id=ask>这一步没懂／我要提问</button><button id=prev>← 上一步</button><button id=show></button><button id=next>下一步 →</button></div></div>
 <div class="row question"><strong id=q></strong><div id=choices class=row></div><span id=feedback></span></div>
-<div id=why class=grid hidden></div>
+<div id=why class=grid hidden></div><div id=exam hidden style="padding:5px 10px;color:#07645f;background:#eff8f6"></div>
 <div id=askbox hidden><small id=context></small><textarea rows=2 id=input placeholder="输入疑问，可先在下图选点或线"></textarea><div class=row><button id=focusStep>进入局部讲解</button><button id=copy>复制当前步骤与问题</button><button id=close>收起</button><small id=msg>本页离线运行，复制后请发回聊天。</small></div><textarea id=manual readonly hidden></textarea></div>
 </section>
 <div class=grid><article><div class="row between"><strong>二维投影图</strong><span id=buttons0 class=row></span></div><svg id=two viewBox="0 0 560 740"></svg></article>
@@ -138,6 +138,9 @@ function render(){
  $('q').textContent=q;$('choices').replaceChildren();
  opts.forEach((o,i)=>button($('choices'),o,()=>{answers[step]=i;render()},pick===i?(!opened?'on':i===correct?'yes':'no'):''));
  $('feedback').textContent=pick<0?'':!opened?'已选择，展开核对':pick===correct?'✓ 判断正确':hint;
+ const check=typeof examChecks==='undefined'?'':examChecks[step];
+ $('exam').hidden=!opened||!check;
+ $('exam').textContent=opened&&check?'卷面自查　'+check:'';
  $('why').hidden=!opened;app.classList.toggle('ex',opened);
  $('why').replaceChildren();
  why.forEach((t,i)=>{
