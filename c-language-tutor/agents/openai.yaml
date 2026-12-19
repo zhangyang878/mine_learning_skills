@@ -1,0 +1,4 @@
+interface:
+  display_name: "C 语言智能辅导老师"
+  short_description: "按题目约束逐步讲解标准 C，复盘指针、边界、内存与排序错误"
+  default_prompt: "使用 $c-language-tutor 给我讲解这道 C 语言题。"

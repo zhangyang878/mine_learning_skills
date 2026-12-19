@@ -22,6 +22,12 @@
 
 [安装与使用](linear-algebra-tutor/README.md) · [离线演示](linear-algebra-tutor/README.md#离线演示) · [专项练习](linear-algebra-tutor/examples/drills.md) · [更新记录](linear-algebra-tutor/CHANGELOG.md)
 
+### [C 语言智能辅导老师｜C Language Tutor](c-language-tutor/README.md) · v1.0.0
+
+从指针表达式读到循环边界，按原思路排查编译错误、未定义行为和超时。支持逐题讲解、限定位置填空改错与期末练习。
+
+[安装与调用](c-language-tutor/README.md) · [题型与模板](c-language-tutor/references/question-types.md) · [练习](c-language-tutor/examples/drills.md)
+
 ## 许可
 
 尚未指定开源许可证。公开可见不代表已授予通用的再分发或改编许可。
