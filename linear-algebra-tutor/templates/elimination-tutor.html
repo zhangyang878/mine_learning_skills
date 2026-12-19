@@ -1,0 +1,32 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>消元实验</title>
+<style>body,:fullscreen{background:#edf4f6;color:#173952;font:18px system-ui}main{max-width:800px;margin:auto;padding:4%}textarea,button,td{padding:12px;border:0;border-radius:8px;font:18px monospace}button{background:#174968;color:white;margin:4px;cursor:pointer}button:disabled{opacity:.4}td{background:white;text-align:center;min-width:2em}td:last-child{border-left:3px solid teal} .lit{background:#ffdc90}section{overflow:auto;padding:1em 0}strong{color:teal}</style>
+<main><strong>线性代数 / 03</strong><h1>每一步只改变一件事</h1>每行一个方程，最后一列为常数。用空格分隔整数。<p><textarea id=data rows=3>1 2 1 3 4
+2 4 3 7 9</textarea></p><button id=run>重新计算</button><button id=reset>重置</button><button id=full>全屏 / Esc</button>
+<p id=note></p><section id=box></section><button id=prev>上一步</button><button id=next>下一步</button><pre id=out></pre>橙色为变化项。行变换保留解集。若系数矩阵为方阵，交换行使行列式变号，倍乘使其同倍变化，倍加不改变它。按左键滚轮缩放。结果按近似数展示。</main>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>+x.toFixed(7)
+let steps,i,z=1
+function render(){
+let [a,msg]=steps[i];$('note').textContent=(i+1)+' / '+steps.length+'　'+msg
+$('box').innerHTML='<table>'+a.map((r,j)=>'<tr>'+r.map((v,k)=>'<td class="'+(i&&steps[i-1][0][j][k]!=v?'lit':'')+'">'+fmt(v)+'</td>').join('')+'</tr>').join('')+'</table>'
+$('prev').disabled=!i;$('next').disabled=i===steps.length-1
+$('out').textContent=$('next').disabled?steps.result:'先预测下一步的主元位置'}
+function solve(){
+let a=$('data').value.trim().split(/\n/).map(r=>r.trim().split(/\s+/).map(Number)),n=a[0].length-1
+if(!n||a.some(r=>r.length!=n+1||r.some(x=>!Number.isSafeInteger(x)))){ $('note').textContent='请检查整数和列数';$('box').innerHTML=$('out').textContent='';$('prev').disabled=$('next').disabled=true;return}
+steps=[];i=0;let p=[],save=m=>steps.push([a.map(r=>r.slice()),m]);save('原增广矩阵')
+for(let k=0;k<n;k++){
+let j=p.length,h=a.findIndex((r,t)=>t>=j&&Math.abs(r[k])>1e-10)
+if(h<0)continue
+if(j!=h){[a[j],a[h]]=[a[h],a[j]];save('交换行 '+(j+1)+' 和 '+(h+1))}
+let b=a[j][k];if(b!=1){a[j]=a[j].map(x=>x/b);save('R'+(j+1)+' 除以 '+fmt(b))}
+a.forEach((r,t)=>{let c=r[k];if(j!=t&&Math.abs(c)>1e-10){a[t]=r.map((x,l)=>x-c*a[j][l]);save('R'+(t+1)+' 减去 ('+fmt(c)+') R'+(j+1))}})
+p.push(k)}
+let f=Array.from({length:n},(_,k)=>k).filter(k=>!p.includes(k))
+steps.result='秩 '+p.length+'　'+(a.slice(p.length).some(r=>Math.abs(r[n])>1e-9)?'无解':(f.length?'自由变量 '+f.map(k=>'x'+(k+1)).join(', '):'唯一解')+'\n特解 '+a[0].slice(0,n).map((_,k)=>p.includes(k)?fmt(a[p.indexOf(k)][n]):0)+f.map(q=>'\n基础解向量 '+a[0].slice(0,n).map((_,k)=>p.includes(k)?fmt(-a[p.indexOf(k)][q]):+(k===q))).join(''))
+render()}
+$('run').onclick=solve;$('prev').onclick=()=>{i--;render()};$('next').onclick=()=>{i++;render()};$('reset').onclick=()=>{$('data').value=$('data').defaultValue;$('box').style.zoom=z=1;solve()}
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+$('box').onwheel=e=>{if(e.buttons&1){e.preventDefault();$('box').style.zoom=z=Math.max(.5,Math.min(3,z-e.deltaY/1000))}}
+solve()
+</script></html>

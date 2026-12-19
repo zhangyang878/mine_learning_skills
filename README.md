@@ -16,6 +16,12 @@
 
 下载仓库后可在技能目录使用 Python 3.9+ 构建离线页面。示例无需在线服务。安装后可输入「使用 $engineering-drawing-tutor 给我讲解这道工程制图题」。
 
+### [线性代数智能辅导老师｜Linear Algebra Tutor](linear-algebra-tutor/README.md) · v1.0.0
+
+从矩阵乘法理解线性表示，从秩判断方程组解的结构。支持逐步证明、判断题反例、作业纠错、期末训练与三套离线交互实验。
+
+[安装与使用](linear-algebra-tutor/README.md) · [离线演示](linear-algebra-tutor/README.md#离线演示) · [专项练习](linear-algebra-tutor/examples/drills.md) · [更新记录](linear-algebra-tutor/CHANGELOG.md)
+
 ## 许可
 
 尚未指定开源许可证。公开可见不代表已授予通用的再分发或改编许可。

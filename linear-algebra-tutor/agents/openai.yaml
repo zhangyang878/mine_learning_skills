@@ -1,0 +1,4 @@
+interface:
+  display_name: "线性代数智能辅导老师"
+  short_description: "从解题入口到严谨证明，结合矩阵可视化、错题回测与期末训练"
+  default_prompt: "使用 $linear-algebra-tutor 沿着我的思路讲解这道线性代数题。"
