@@ -2,11 +2,17 @@
 
 这里按目录收录可独立使用的学习技能。每个目录都有自己的使用说明、模板和示例。
 
-## 工程制图
+## 技能导航
 
-[engineering-drawing-tutor](engineering-drawing-tutor/README.md) 将几何题整理成可离线打开的分步讲解页。示例从一块竖板和一根线段出发，演示如何利用重影点判断虚实线。
+### [工程制图智能交互导师｜Engineering Drawing Tutor](engineering-drawing-tutor/README.md) · v5.0.0
 
-下载仓库后，进入该目录按说明运行。示例不依赖题库、在线服务或个人账号。
+大学工程制图分步作图与复习。支持投影和三维联动、重影点判别、面面交线、补第三视图、轴测孔口定位、AutoCAD 零基础演示、作业检查与六章训练。
+
+[安装与示例](engineering-drawing-tutor/README.md) · [交互效果](engineering-drawing-tutor/README.md#离线演示) · [更新记录](engineering-drawing-tutor/CHANGELOG.md)
+
+![工程制图分步投影示意](engineering-drawing-tutor/assets/visibility.svg)
+
+下载仓库后可在技能目录使用 Python 3.9+ 构建离线页面。示例无需在线服务。安装后可输入「使用 $engineering-drawing-tutor 给我讲解这道工程制图题」。
 
 ## 许可
 

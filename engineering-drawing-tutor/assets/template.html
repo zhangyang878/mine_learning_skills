@@ -12,7 +12,7 @@ main.ex svg,main svg{height:clamp(440px,56vh,890px)}
 <div class="row between"><strong>局部讲解</strong><button id="back">返回原步骤</button></div>
 <p id="origin" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
 <div class="row" id="parts"></div><p id="explain"></p>
-</section><section id="lesson"><nav id=steps></nav>
+</section><section id="lesson"><select aria-label="跳转步骤" id=jump></select> <button id=baseView>仅看原题</button><nav id=steps></nav>
 <div class="row between"><h2 id=heading></h2><div class=row><button id=ask>这一步没懂／我要提问</button><button id=prev>← 上一步</button><button id=show></button><button id=next>下一步 →</button></div></div>
 <div class="row question"><strong id=q></strong><div id=choices class=row></div><span id=feedback></span></div>
 <div id=why class=grid hidden></div><div id=exam hidden style="padding:5px 10px;color:#07645f;background:#eff8f6"></div>
@@ -20,7 +20,7 @@ main.ex svg,main svg{height:clamp(440px,56vh,890px)}
 </section>
 <div class=grid><article><div class="row between"><strong>二维投影图</strong><span id=buttons0 class=row></span></div><svg id=two viewBox="0 0 560 740"></svg></article>
 <article id=right><div class="row between"><strong>三维示意图</strong><span id=buttons1 class=row><button id=front>正视</button><button id=topview>俯视</button></span></div><svg id=three viewBox="0 0 600 640"></svg></article></div>
-<footer><label><input id=aux type=checkbox checked>辅助线</label><label><input id=labels type=checkbox checked>标签</label><label><input id=answer type=checkbox>本步答案</label><label><input id=planes type=checkbox checked>投影面</label><label><input id=rays type=checkbox checked>投影线</label><span>深蓝 已知线　橙 当前作图　浅灰 待判　红 结果　虚线 不可见　紫 选中</span></footer>
+<footer><label><input type=checkbox checked id=hiddenEdges>遮挡虚线</label><label><input id=aux type=checkbox checked>辅助线</label><label><input id=labels type=checkbox checked>标签</label><label><input id=answer type=checkbox>本步答案</label><label><input id=planes type=checkbox checked>投影面</label><label><input id=rays type=checkbox checked>投影线</label><span>深蓝 已知线　橙 当前作图　浅灰 待判　红 结果　虚线 不可见　紫 选中</span></footer>
 <div id=info></div><small>滚轮上下浏览 · 按住左键滚轮以指针为中心缩放 · 左拖平移二维图或旋转三维图 · 点击点线查看含义</small></main>
 <script>
 const $=id=>document.getElementById(id), app=$('app'),svgs=[$('two'),$('three')];
@@ -87,7 +87,7 @@ function spatialEdge(g,A,B,faces,key,color=ink,weight=3.4){
  }
  const at=t=>add(a,mul(delta,t));
  function drawPart(t,end,hidden){
-  if(end-t>1e-8)line(g,at(t),at(end),color,hidden?weight*.65:weight,key,hidden?'7 5':'');
+  if(hidden&&!$('hiddenEdges').checked)return; if(end-t>1e-8)line(g,at(t),at(end),color,hidden?weight*.65:weight,key,hidden?'7 5':'');
  }
  let cursor=0;
  const merged=[];
@@ -105,15 +105,27 @@ function spatialEdge(g,A,B,faces,key,color=ink,weight=3.4){
  drawPart(cursor,1,false);
 }
 
+// GEOMETRY
 // MODEL
+const locks=typeof gates==='undefined'?[]:gates;
+if(typeof examChecks!=='undefined'&&examChecks.length!==lessons.length)throw Error('自查数量不符');
+const canShow=()=>!locks.includes(step)||answers[step]>=0;
+lessons.forEach((l,i)=>$('jump').add(new Option((i+1)+' · '+l[0],i)));
+$('jump').onchange=e=>go(+e.target.value);
+$('hiddenEdges').onchange=draw;
+let originalOnly=false;
+$('baseView').onclick=()=>{originalOnly=!originalOnly;opened=!originalOnly;render()};
 const answers=lessons.map(()=>-1),drafts=lessons.map(()=>'');
 $('title').textContent=document.title=titleText;$('intro').textContent=introText;
 function draw(){
- const stage=step-Number(!opened);
+ const stage=originalOnly?-1:step-Number(!opened||!canShow());
  svgs.forEach((svg,i)=>{
  const v=views[i];svg.replaceChildren();
  const g=create(svg,'g',{transform:'translate('+v.x+' '+v.y+') scale('+v.z+')'});
- paint(i,g,stage)
+ paint(i,g,stage);
+ if(!$('detail').hidden&&selected)for(const hit of g.querySelectorAll('line[data-k]')){
+ if(!matches(hit.dataset.k,selected)&&hit.previousElementSibling)hit.previousElementSibling.style.opacity=.2
+ }
  });
  $('info').textContent=selected?selected+' · '+notes[selected]:'点击点线，在两幅图中同步高亮。';
  $('context').textContent=titleText+' ｜ 第'+(step+1)+'步 '+lessons[step][1]+' ｜ '+(selected||'未选中对象');
@@ -124,6 +136,13 @@ function button(parent,name,action,cls=''){
 }
 let memo=[];
 function render(){
+ $('jump').value=step;
+ const locked=locks.find(j=>answers[j]<0);
+ Array.from($('jump').options).forEach((o,j)=>{o.disabled=locked!==undefined&&j>locked;o.textContent=(j+1)+' · '+(o.disabled?'待判断':lessons[j][0])});
+ $('baseView').textContent=originalOnly?'返回本步':'仅看原题';
+ $('show').disabled=$('answer').disabled=!canShow();
+ if(!canShow())opened=false;
+ if(originalOnly)opened=false;
  $('answer').checked=opened;
  memo[step]={opened,selected};
 
@@ -131,13 +150,13 @@ function render(){
  $('steps').replaceChildren();
  const start=Math.max(0,Math.min(step-2,lessons.length-5));
  lessons.forEach((l,i)=>{
- if(i>=start&&i<start+5)button($('steps'),(i+1)+' '+l[0],()=>go(i),i===step?'on':'')
+ if(i>=start&&i<start+5&&(locked===undefined||i<=locked))button($('steps'),(i+1)+' '+l[0],()=>go(i),i===step?'on':'')
  });
  $('steps').insertAdjacentHTML('afterbegin','<b>'+(step+1)+' / '+lessons.length+'</b>');
  $('heading').textContent='第 '+(step+1)+' 步 · '+title;
  $('q').textContent=q;$('choices').replaceChildren();
- opts.forEach((o,i)=>button($('choices'),o,()=>{answers[step]=i;render()},pick===i?(!opened?'on':i===correct?'yes':'no'):''));
- $('feedback').textContent=pick<0?'':!opened?'已选择，展开核对':pick===correct?'✓ 判断正确':hint;
+ opts.forEach((o,i)=>button($('choices'),o,()=>{answers[step]=i;originalOnly=false;opened=true;render()},pick===i?(!opened?'on':i===correct?'yes':'no'):''));
+ $('feedback').textContent=pick<0?canShow()?'':'请先判断，再看结论':!opened?'已选择，展开核对':pick===correct?'✓ 判断正确':hint;
  const check=typeof examChecks==='undefined'?'':examChecks[step];
  $('exam').hidden=!opened||!check;
  $('exam').textContent=opened&&check?'卷面自查　'+check:'';
@@ -148,14 +167,14 @@ function render(){
  b.textContent=['画什么','为什么','依据'][i];box.append(b,'　'+t);$('why').append(box)
  });
  $('show').textContent=opened?'收起讲解与作图':'展开讲解与作图';
- $('prev').disabled=!step;$('next').disabled=step===lessons.length-1;
+ $('prev').disabled=!step;$('next').disabled=!canShow()||step===lessons.length-1;
  $('next').textContent='下一步 →';
  $('input').value=drafts[step];$('msg').textContent='本页离线运行，复制后请发回聊天。';draw()
 }
 let snapshot;
 function part(n){
  const l=lessons[step];
- opened=n>0;
+ opened=n>0&&canShow();if(!canShow())n=0;
  $('answer').checked=opened;
  $('explain').textContent=[l[2]+' · '+l[5],l[6],l[7],l[8]][n];
  Array.from($('parts').children).forEach((b,i)=>b.classList.toggle('on',i===n));
@@ -169,38 +188,47 @@ function focusMode(active){
 }
 $('focusStep').onclick=()=>{
  const l=lessons[step];
- snapshot={opened,selected,yaw,pitch,views:views.map(v=>({...v})),
-  toggles:['aux','labels','planes','rays'].map(k=>$(k).checked),
+ snapshot={originalOnly,opened,selected,yaw,pitch,views:views.map(v=>({...v})),
+  toggles:['aux','labels','planes','rays','hiddenEdges'].map(k=>$(k).checked),
   scroll:(document.fullscreenElement||document.scrollingElement).scrollTop};
  $('origin').textContent=[$('context').textContent,l[2],'原作答：'+(l[3][answers[step]]??'待答'),
   opened?'原步骤已展开':'原步骤已收起','疑问：'+(drafts[step]||'请再解释本步')].join('\n');
  $('parts').replaceChildren();
  ['回看条件','看作图','找原因','核对依据'].forEach((t,i)=>button($('parts'),t,()=>part(i)));
- focusMode(true);part(0);$('detail').scrollIntoView()
+ focusMode(true);originalOnly=false;part(0);if(!canShow())Array.from($('parts').children).slice(1).forEach(b=>b.disabled=true);
+ const hits=[...$('two').querySelectorAll('[data-k]')].filter(e=>matches(e.dataset.k,selected));
+ const bounds=hits.map(e=>e.getBBox());
+ if(bounds.length){
+ const x=Math.min(...bounds.map(b=>b.x)),y=Math.min(...bounds.map(b=>b.y)),w=Math.max(...bounds.map(b=>b.x+b.width))-x,h=Math.max(...bounds.map(b=>b.y+b.height))-y,z=Math.min(3,460/(w+10),620/(h+10));
+ views[0]={z,x:280-z*(x+w/2),y:370-z*(y+h/2)};draw()
+ }$('detail').scrollIntoView()
 };
 $('back').onclick=()=>{
- ({opened,selected,yaw,pitch,views}=snapshot);
- ['aux','labels','planes','rays'].forEach((k,i)=>$(k).checked=snapshot.toggles[i]);
+ ({originalOnly,opened,selected,yaw,pitch,views}=snapshot);
+ ['aux','labels','planes','rays','hiddenEdges'].forEach((k,i)=>$(k).checked=snapshot.toggles[i]);
  focusMode(false);render();
  (document.fullscreenElement||document.scrollingElement).scrollTop=snapshot.scroll
 };
 function go(i){
+ if(i<0||i>=lessons.length)return;
+ const barrier=locks.find(j=>j<i&&answers[j]<0);
+ if(barrier!==undefined)i=barrier;
  memo[step]={opened,selected};
  const previous=i<step?memo[i]:null;
- step=i;opened=true;selected=previous?.selected??'';render()
+ originalOnly=false;step=i;opened=true;selected=previous?.selected??'';render()
 }
 $('prev').onclick=()=>go(step-1);
 $('next').onclick=()=>go(step+1);
-$('show').onclick=()=>{opened=!opened;render()};
-$('answer').onchange=()=>{opened=$('answer').checked;render()};
+$('show').onclick=()=>{originalOnly=false;opened=!opened;render()};
+$('answer').onchange=()=>{originalOnly=false;opened=$('answer').checked;render()};
 for(const id of ['aux','labels','planes','rays'])$(id).onchange=draw;
 $('ask').onclick=()=>{$('askbox').hidden=false;$('input').focus({preventScroll:true})};
 $('close').onclick=()=>$('askbox').hidden=true;
 $('input').oninput=()=>{drafts[step]=$('input').value;$('manual').hidden=true};
 $('copy').onclick=async()=>{
- if(!drafts[step].trim())return $('msg').textContent='请先输入问题';
+ 
  const l=lessons[step];
- const t=[$('context').textContent,introText,l[2],'作答：'+(l[3][answers[step]]||'待答'),opened?'讲解已展开':'思考中',$('answer').checked?'本步已揭示':'按步骤显示','问题：'+drafts[step],'请高亮相关位置，停留在本步。'].join('\n');
+ const t=[$('context').textContent,introText,l[2],'作答：'+(l[3][answers[step]]||'待答'),opened?'讲解已展开':'思考中',$('answer').checked?'本步已揭示':'按步骤显示','问题：'+(drafts[step]||'请再解释本步'),'请高亮相关位置，停留在本步。'].join('\n');
  try{await navigator.clipboard.writeText(t);$('msg').textContent='已复制，请发回聊天'}
  catch{$('manual').hidden=false;$('manual').value=t;$('manual').select();$('msg').textContent='按 Ctrl+C 复制选中的内容'}
 };
@@ -235,7 +263,7 @@ svgs.forEach((svg,i)=>{
  draw()
  };
  svg.addEventListener('wheel',e=>{
- if(drag?.i!==i||!svg.hasPointerCapture(drag.id)||!e.deltaY)return;
+ if(!(e.buttons&1)||drag?.i!==i||!svg.hasPointerCapture(drag.id)||!e.deltaY)return;
  e.preventDefault();drag.wheel=true;drag.p=pos(e);zoom(i,e.deltaY<0?1.13:1/1.13,drag.p)
  },{passive:false});
  svg.onpointerup=e=>{
@@ -250,7 +278,7 @@ $('topview').onclick=()=>{fit(1);yaw=0;pitch=Math.PI/2;draw()};
 $('reset').onclick=()=>{
  fit(0);fit(1);answers.fill(-1);drafts.fill('');$('askbox').hidden=true;
  for(const id of ['aux','labels','planes','rays'])$(id).checked=true;
- memo=[];step=0;selected='';opened=true;render()
+ originalOnly=false;$('hiddenEdges').checked=true;memo=[];step=0;selected='';opened=true;render()
 };
 $('reset').click()
 </script></html>
