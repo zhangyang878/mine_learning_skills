@@ -10,7 +10,9 @@
 
 [安装与示例](engineering-drawing-tutor/README.md) · [交互效果](engineering-drawing-tutor/README.md#离线演示) · [更新记录](engineering-drawing-tutor/CHANGELOG.md)
 
-![工程制图分步投影示意](engineering-drawing-tutor/assets/visibility.svg)
+![作业三第 3 题 · 圆弧凸台完成图](engineering-drawing-tutor/assets/views.png)
+
+![实验四 · 左视图后叉内壁教学](engineering-drawing-tutor/assets/lab.png)
 
 下载仓库后可在技能目录使用 Python 3.9+ 构建离线页面。示例无需在线服务。安装后可输入「使用 $engineering-drawing-tutor 给我讲解这道工程制图题」。
 

@@ -54,11 +54,11 @@ python scripts/build.py examples/visibility.js lesson.html
 
 ## 离线演示
 
-![分段判断与空间核对](assets/visibility.svg)
+![作业三第 3 题 · 圆弧凸台完成图](assets/views.png)
 
-![移动命令的坐标与目标点](assets/cad.svg)
+![实验四 · 左视图后叉内壁教学](assets/lab.png)
 
-以上为示例运行时的矢量画面。下载后在本目录执行，HTML 直接用浏览器打开。原题切换、前后步骤与局部放大都在同一页。
+上图展示作业三第 3 题第 13 步（已知视图经重绘）和实验四第 81 步（标题栏已脱敏）。截图取自课程页面，下方构建命令使用独立练习数据。下载后在本目录执行，HTML 直接用浏览器打开。原题切换、前后步骤与局部放大都在同一页。
 
 ```sh
 python scripts/build.py examples/planes.js planes.html
