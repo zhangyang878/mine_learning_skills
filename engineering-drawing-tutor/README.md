@@ -1,76 +1,12 @@
 # 工程制图智能交互导师｜Engineering Drawing Tutor
 
-[v5.0.0](CHANGELOG.md) · 面向大学工程制图课程。用于二维投影与三维联动、逐步作图、重影点与可见性、交线、三视图、轴测与剖视、尺寸标注、作业检查、AutoCAD 零基础实操教学、授权辅助绘图及期末专项复习。
+[7.0.0](CHANGELOG.md) · 面向大学工程制图。把同一个空间点投到不同视图，逐笔演示从题图到结果的过程。支持局部答疑、重影与虚实、交线、补视图、轴测孔弧、AutoCAD 入门、作业纠错和期末迁移训练。
 
+## 安装
 
-在二维投影和可旋转的三维图之间对照同一个对象，逐步判断哪里应画实线、哪里应画虚线。适用于投影关系、实长、距离和可见性等问题。由支持 Skill 的助手读题并编写几何模型，Python 脚本负责生成单文件网页。
+把压缩包解压到用户主目录下的 `.agents/skills/`。旧版先移到技能目录外备份。核对 `.agents/skills/engineering-drawing-tutor/SKILL.md` 只有一层同名目录。重新打开客户端或新会话，在技能列表确认版本。若同名项目版本仍存在，核对当前工作目录实际加载的文件。
 
-## 不安装也能试用
-
-下载仓库，在本目录打开终端。使用 Python 3.9 或更高版本，仅需标准库。
-
-```sh
-python scripts/build.py examples/visibility.js lesson.html
-```
-
-如系统提供的命令是 python3 或 py，请替换命令开头的 python。输出文件同名时会被覆盖，请选择新文件名。用启用 JavaScript 的现代浏览器打开 lesson.html，之后可离线使用。只构建可信的模型，模型中的 JavaScript 会在打开页面时运行。
-
-1. 收起第一步看原始投影。正视图中板内一段留白，俯视图下方靠前。展开后先确定两条边界。
-2. 在图上方作答、前进或回退。选择点线可联动高亮。第四步先判断谁在前，第五步只给板内一段补虚线。
-3. 切换三维正视和俯视，再拖动旋转。正视时线段中部被挡，俯视时板与线段分离。二维作图不随观察角改变。
-4. 普通滚轮滚页。图内按住左键滚轮缩放，左拖二维图平移、三维图旋转。右上角切换整页全屏，Esc 退出。
-5. 点「这一步没懂／我要提问」，输入疑问，再点「进入局部讲解」。可单独回看条件、作图和依据。返回恢复原作答、视角和选择。需要针对新问题讲解时，先检查复制的上下文，再自行发给助手。页面不会自动发送内容，普通投影页刷新会清空临时状态。
-
-## 安装与调用
-
-将整个 engineering-drawing-tutor 目录复制到支持本地 Skills 的客户端技能目录。以 Codex 为例，可放在用户主目录下的 `.agents/skills/engineering-drawing-tutor/`，确认其下直接包含 SKILL.md。已有同名技能时先备份和比较版本。重新打开客户端，检查技能列表。仅下载或在 GitHub 查看不会自动安装。
-
-附上有权使用的题图或文字条件，输入：
-
-> 使用 $engineering-drawing-tutor 给我讲解这道工程制图题
-
-例如继续追问「为什么一个重影点的比较能决定整段？请单独演示前后次序可能改变的位置。」
-
-## 文件和限制
-
-- [SKILL.md](SKILL.md) 定义读题、建模、分步讲解和验收规则。[界面配置](agents/openai.yaml) 提供名称与调用提示。
-- [页面模板](assets/template.html) 实现 SVG 绘图、相机和交互。[构建脚本](scripts/build.py) 将模型嵌入模板。[原创示例](examples/visibility.js) 展示模型接口。另做新题时新建模型文件，替换构建命令中的输入路径。
-- 未标尺寸只作示意。需逐一核对题图条件和投影方向，脚本不识图、不自动求解，也不验证几何推导。
-- 遮挡计算使用正交投影与有序凸多边形。凹面需先剖分，曲面需另外建模。示例的竖板为零厚度，未启用投影面开关。
-- 全屏和剪贴板可能受嵌入环境限制，可独立打开网页或手动复制。局部视图提供预写讲解，宿主侧边栏能力取决于客户端。
-
-### 相对 v3 的变化
-
-增加独立局部讲解和返回恢复，合并相邻遮挡区间，改用左键指针捕获判断滚轮缩放。保留逐步绘制和默认展开。
-
-尚未指定开源许可证。
-
-## 2026 课程复习
-
-- [六章考点与考场检查](references/final-2026.md)
-- [九类作图方法与常见误判](references/methods.md)
-
-示例演示逐步卷面自查。模型可选用字符串数组 examChecks，与 lessons 一一对应。旧模型不提供此数组时隐藏自查栏。作图依据按题目和课程要求核对，题目明确允许量图时才从原页取值。
-
-## 离线演示
-
-![作业三第 3 题 · 圆弧凸台完成图](assets/views.png)
-
-![实验四 · 左视图后叉内壁教学](assets/lab.png)
-
-上图展示作业三第 3 题第 13 步（已知视图经重绘）和实验四第 81 步（标题栏已脱敏）。截图取自课程页面，下方构建命令使用独立练习数据。下载后在本目录执行，HTML 直接用浏览器打开。原题切换、前后步骤与局部放大都在同一页。
-
-```sh
-python scripts/build.py examples/planes.js planes.html
-python scripts/build.py examples/views.js views.html
-python scripts/build.py examples/ellipse.js ellipse.html
-python scripts/build.py --cad examples/cad.js cad.html
-python scripts/practice.py --chapter 2 --seed 12
-python scripts/smoke.py
-```
-
-最后一条检查离线构建、错题排序及练习生成。可另用 Node 运行 
-ode scripts/geometry-test.cjs`。训练省略 --chapter 时逐章练习，换种子可更换数据。由助手根据具体错因设计进一步变式。
+> 使用 $engineering-drawing-tutor 给我讲解这道工程制图题，先看原题，再演示第一笔。
 
 ## 怎样提问
 
@@ -81,11 +17,57 @@ ode scripts/geometry-test.cjs`。训练省略 --chapter 时逐章练习，换种
 - 使用 $engineering-drawing-tutor 只放大当前孔心和厚度方向，讲清前后端面如何平移。
 - 使用 $engineering-drawing-tutor 按这份实验说明直接协助绘图，先备份当前未保存的内容。需要可用的本机 CAD 和操作权限。
 
-## 开发新题
+## 独立试用
 
-- [教学约定与模型接口](references/teaching-principles.md) 说明 paint、paintLayers 和 spatialEdge。投影模型可声明 `const gates=[3]` 让第 4 步答后揭示。局部模式可从提问框进入，先选点线再聚焦。未提供题目专属模型时不要假装已识图。
-- [几何库](assets/geometry.js) 由构建器注入。EDT.views、iso、oblique 采用左、前、上为正的课程坐标。旧示例的自由相机用向右增加的横坐标，转换时注意符号。EDT.meet 接受按周界排序、前三点不共线的两个凸面，返回平行、共面、无交、点或线段。EDT.arc 用两个正交单位向量采样圆弧，曲面遮挡需另建深度模型。
-- [CAD 模板](templates/autocad-tutor.html) 使用 [示例数据](examples/cad.js) 的 course 对象。每题独用 id，scale 为每毫米的画布单位，initial 为初始图元列表，reference 为原题摘要。steps 每步只给一个动作，含 title、goal、why、mouse、input、keys、result、error、prompt、layer、at。可用 snap、click、select 提示捕捉与选区。add 指定 key、起点 a、终点 b 或半径 r 或 arc 数组（半径、起止角度，逆时针）。同键替换，from 和 to 为平移前两端点。remove 删除指定键。按版本和语言核对提示后编写，示例为离线模拟，不能控制真实软件。
-- [CAD 操作卡](references/autocad-guide.md) · [投影](references/projection.md) · [可见性](references/visibility.md) · [交线](references/intersections.md) · [补图与表达](references/three-views.md) · [轴测](references/axonometric.md) · [作业检查](references/homework-review.md) · [复习](references/exam-review.md)
-- 浏览器本地存储可用时 CAD 页只记步号。截图用本地临时预览，需自行向聊天附图。离线页面不含 AI、DWG 解析器或自动批改器。全屏、复制和本地存储受浏览器策略影响。交付前另检原题、线型、退回与视图对应。
+在本目录打开终端。Python 3.9+，只需标准库。生成的 HTML 在启用 JavaScript 的现代浏览器中离线运行。只使用可信的模型。已存在的生成页需换名，确认可覆盖后才使用 --force。
 
+```sh
+python scripts/build.py examples/visibility.js visibility.html
+python scripts/build.py examples/piercing.js piercing.html
+python scripts/build.py examples/planes.js planes.html
+python scripts/build.py examples/views.js views.html
+python scripts/build.py examples/ellipse.js ellipse.html
+python scripts/build.py --cad examples/cad.js cad.html
+```
+
+先做 visibility，再做 piercing。同样是主视重影，试着找出为何第二题需要换一个样点。选择图上对象可跨图高亮。点“仅看原题”核对初态。初次显示原题，进入作图时展开本步，独立判断步先作答。点“这一步没懂”进入局部讲解，返回时保留作图、选择和视角。页面只提供预写内容，可复制疑问回到聊天。普通页面刷新后重来，CAD 演示仅在浏览器允许本地存储时记住步号。
+
+拖动平移二维图或旋转空间图。普通滚轮滚页，按住左键配合滚轮缩放，适应画面恢复视图。全屏只作用于学习页，Esc 退出。若嵌入环境限制全屏或复制，独立打开 HTML 或手动复制。
+
+## 历史页面展示
+
+
+
+
+## 复习与自检
+
+```sh
+python scripts/practice.py --chapter 2 --seed 12
+python scripts/practice.py --chapter 2 --seed 12 --variant
+python scripts/scale.py --actual 36 --measured 72 --factor 0.5 --ratio 1 1
+python scripts/smoke.py
+node scripts/geometry-test.cjs
+```
+
+练习可选第 1 至 6 章，省略章号依次练习。输入 a 直接核对，s 跳过，回车逐级提示。脚本不判自由文本。比例工具只对提供的实测数据做算术核查。检查记录格式见[作业检查](references/homework-review.md)。
+
+Python 测试检查六页构建、链接、练习、输出保护、检查顺序及打印比例。几何测试需 Node 18+，包括 120 条新线段的独立深度核验。浏览器回归需 Node 22+ 和本机 Chromium 或 Edge。先在同一目录生成以上六个指定文件名的页面，再运行下方命令，将最后一项替换为浏览器可执行文件路径。只对可信页面运行，测试使用独立临时配置。
+
+```sh
+node scripts/browser-test.cjs . "BROWSER_EXECUTABLE"
+```
+
+## 维护与适用范围
+
+- [入口](SKILL.md) 按意图加载[投影](references/projection.md)、[可见性](references/visibility.md)、[求交](references/intersections.md)、[三视图与剖视](references/three-views.md)、[轴测](references/axonometric.md)、[诊断与标注](references/methods.md)、[CAD 操作卡](references/autocad-guide.md)或[复习](references/exam-review.md)。[六章清单](references/final-2026.md)需与当前范围核对。
+- [新题接口](references/teaching-principles.md)说明[投影模板](assets/template.html)、[几何库](assets/geometry.js)与[构建器](scripts/build.py)。用本题的约束建模，保留已知线型和缺口。二维坐标按同单位换算，空间相机只负责观察。模型示例见[穿板线](examples/piercing.js)和[补左视](examples/views.js)。
+- [CAD 模板](templates/autocad-tutor.html)采用[逐步操作模型](examples/cad.js)。实机操作需要明确授权、兼容软件和文件权限。离线页不操作 CAD，不发送截图，不解析 DWG。
+- 无通用识图或任意实体自动求解功能。动态遮挡面限于有序凸平面片。凹面与孔要剖分，曲面另建深度模型。两视图不唯一时保留候选。检查用户照片要区分透视、定位、线型和独立尺寸，不借用旧题容差。
+
+沿用既有许可状态，未另行授予开源许可证。
+
+## 通用工具
+
+在本学科目录运行 `python scripts/study.py next` 查看当前进度。首次启用请先读 [进度管理](references/records.md)。运行 `python tests/portable.py` 检查记录。安装 PyMuPDF 和 Matplotlib 后可加 --pdf。
+
+[试卷排版](references/papers.md) · [示例题库](examples/bank.json) · [更新日志](CHANGELOG.md)

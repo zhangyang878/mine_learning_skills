@@ -1,0 +1,6 @@
+interface:
+  display_name: "高等数学辅导"
+  short_description: "按教材核对定理条件，练习独立识别证明入口和综合应用"
+  default_prompt: "使用 $calculus-tutor 给我讲解这道高等数学题。"
+policy:
+  allow_implicit_invocation: true

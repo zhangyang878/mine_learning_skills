@@ -1,10 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
+/* Checks must run even with NDEBUG. */
+#define CHECK(e) do { if(!(e)){ fprintf(stderr,"Check failed at %d: %s\n",__LINE__,#e); return 1; } } while(0)
 
-/* Caller supplies sufficient output storage. Counts and sums fit int.
-   ASCII strings. Point, date and goods arrays have at least one item. */
+/* Caller supplies sufficient output storage. 32-bit int, 64-bit long long,
+   binary64 double, ASCII. Valid lengths and indices, separate output buffers.
+   Counts and combined lengths fit int. series: 0..40. group: partial sums
+   fit int, n<=10000. goods: price and quantity in integer units; total
+   approximate when large. nearest and goods return -1 if empty. */
 double series(int n)
 {
     int i,a=1,b=2,t;
@@ -22,12 +26,13 @@ typedef struct { int price,qty; } Item;
 int goods(const Item a[],int n,double *sum)
 {
     int i,k=0;
-    double best=-1,v;
+    long long best=0,v;
     *sum=0;
+    if(n<=0) return -1;
     for(i=0;i<n;i++)
     {
-        v=(double)a[i].price*a[i].qty;
-        *sum+=v;
+        v=(long long)a[i].price*a[i].qty;
+        *sum+=(double)v;
         if(i==0 || v>best)
         {
             best=v;
@@ -40,10 +45,11 @@ typedef struct { int x,y; } Point;
 int nearest(const Point a[],int n,int x0)
 {
     int i,k=0;
-    double d,best=0;
+    long long d,best=0;
+    if(n<=0) return -1;
     for(i=0;i<n;i++)
     {
-        d=(double)a[i].x-x0;
+        d=(long long)a[i].x-x0;
         if(d<0) d=-d;
         if(i==0 || d<best || (d==best && a[i].y>a[k].y))
         {
@@ -75,9 +81,10 @@ void dates(Date a[],int n)
         if(!changed) break;
     }
 }
-int pairs(const int a[],int n)
+long long pairs(const int a[],int n)
 {
-    int i,j,k=0;
+    int i,j;
+    long long k=0;
     for(i=0;i<n;i++)
         for(j=i+1;j<n;j++)
             if(a[i]==a[j]) k++;
@@ -144,8 +151,8 @@ void trim(char *s)
 int append(char *s,size_t cap,char ch)
 {
     size_t i=0;
-    while(s[i] && s[i]!=ch) i++;
-    if(s[i] || !ch || i+1>=cap) return 0;
+    while(i<cap && s[i] && s[i]!=ch) i++;
+    if(i==cap || s[i] || !ch || i+1>=cap) return 0;
     s[i]=ch;
     s[i+1]='\0';
     return 1;
@@ -165,6 +172,7 @@ int words(const char *p)
     }
     return k;
 }
+/* Small k: shift one place per pass. For large k use rotate_fast below. */
 void rotate(int x[],int n,int k)
 {
     int i,t;
@@ -177,6 +185,26 @@ void rotate(int x[],int n,int k)
         for(i=n-1;i>0;i--) x[i]=x[i-1];
         x[0]=t;
     }
+}
+static void reverse_part(int x[],int i,int j)
+{
+    int t;
+    while(i<j)
+    {
+        t=x[i];
+        x[i++]=x[j];
+        x[j--]=t;
+    }
+}
+void rotate_fast(int x[],int n,int k)
+{
+    if(n<=0) return;
+    k%=n;
+    if(k<0) k+=n;
+    if(k==0) return;
+    reverse_part(x,0,n-1);
+    reverse_part(x,0,k-1);
+    reverse_part(x,k,n-1);
 }
 void last(char *s)
 {
@@ -282,43 +310,43 @@ int main(void)
     Point pt[]={{-1,1},{1,2}};
     Node head={0,NULL},*tail;
     double total,v=series(20);
-    assert(v>2.35973784655 && v<2.35973784665);
-    assert(goods(it,2,&total)==0 && total==12);
-    assert(nearest(pt,2,0)==1);
+    CHECK(v>2.35973784655 && v<2.35973784665);
+    CHECK(goods(it,2,&total)==0 && total==12);
+    CHECK(nearest(pt,2,0)==1);
     dates(d,2);
-    assert(d[0].m==1);
+    CHECK(d[0].m==1);
     seats(s,pos,3);
-    assert(pos[3]==1 && pairs(r,3)==1);
+    CHECK(pos[3]==1 && pairs(r,3)==1);
     difference(a,b,c,3,2,&k);
-    assert(k==2 && c[0]==2 && c[1]==1);
+    CHECK(k==2 && c[0]==2 && c[1]==1);
     merge(a,b,c,3,2);
-    assert(c[0]==4 && c[1]==4 && c[2]==3 && c[4]==1);
+    CHECK(c[0]==4 && c[1]==4 && c[2]==3 && c[4]==1);
     trim(t);
-    assert(!strcmp(t,"a*b*"));
-    assert(append(t,sizeof t,'x') && !append(t,sizeof t,'a'));
-    assert(words("  a   bc ")==2 && words("")==0);
+    CHECK(!strcmp(t,"a*b*"));
+    CHECK(append(t,sizeof t,'x') && !append(t,sizeof t,'a'));
+    CHECK(words("  a   bc ")==2 && words("")==0);
     combine("ac","bd",t);
-    assert(!strcmp(t,"abcd"));
+    CHECK(!strcmp(t,"abcd"));
     last(t);
-    assert(!strcmp(t,"bcda"));
+    CHECK(!strcmp(t,"bcda"));
     order(ps,2);
-    assert(!strcmp(ps[0],"d"));
+    CHECK(!strcmp(ps[0],"d"));
     rotate(a,3,4);
-    assert(a[0]==1 && a[1]==4);
-    assert(insert(a,3,6,1,8)==4 && a[1]==8);
-    assert(erase(a,4,1)==3 && a[1]==4);
+    CHECK(a[0]==1 && a[1]==4);
+    CHECK(insert(a,3,6,1,8)==4 && a[1]==8);
+    CHECK(erase(a,4,1)==3 && a[1]==4);
     v=group(a,3,c);
-    assert(v>2 && a[1]==2 && a[2]==4);
+    CHECK(v>2 && a[1]==2 && a[2]==4);
     p=keep(t);
-    assert(p && !strcmp(p,t));
+    CHECK(p && !strcmp(p,t));
     free(p);
-    assert(pool(u,sizeof u,&used,"abc")==u && !pool(u,sizeof u,&used,""));
-    assert(!prime(1) && !prime(49) && prime(2));
+    CHECK(pool(u,sizeof u,&used,"abc")==u && !pool(u,sizeof u,&used,""));
+    CHECK(!prime(1) && !prime(49) && prime(2));
     tail=push_prime(&head,7);
-    assert(tail && head.next==tail && tail->n==7);
+    CHECK(tail && head.next==tail && tail->n==7);
     free(tail);
     rank_ids(r,c,3);
-    assert(c[0]==1 && c[1]==0 && c[2]==2);
+    CHECK(c[0]==1 && c[1]==0 && c[2]==2);
     puts("OK");
     return 0;
 }

@@ -24,3 +24,9 @@ action('指定基点','从左端量位移','启用端点捕捉，看到方框后
 action('输入目标位移','相对向右 10，向上 0',none,'@10,0',wait,'检查 @ 和正负号',D)
 action('确认移动','两端同量移动',none,'',enter,'左端 (−20,0)，右端 (20,0)',D,{add:{key:'L',a:D,b:E,from:A,to:B}})
 action('复核长度','移动不改变长度','选中线，查看特性中的长度','','按 Ctrl+1 打开特性','长度仍为 40 mm，只有一条线。',E,{error:'若为两条，请确认是否误用 COPY。撤销错误步骤后重做。'})
+
+for(const s of course.steps){
+ if(s.select||s.title==='结束选择'||s.title==='指定基点'||s.title==='输入目标位移')s.selected=['L']
+ if(s.input==='@10,0')s.error='此处已选基点。漏写 @ 可能把目标误读成绝对点。尚未确认先改正。'
+ if(s.input==='_MOVE')s.error='只想移动视野用按住中键拖动。要改变图元坐标才用 MOVE。'
+}

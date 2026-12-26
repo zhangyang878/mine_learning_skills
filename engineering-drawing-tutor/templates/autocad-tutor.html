@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title>CAD 实操课</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#183346;font:15px/1.55 system-ui}main{padding:14px;max-width:1550px;margin:auto;background:#eef3f5}main:fullscreen{overflow:auto}header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}header strong{font-size:20px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,select{background:white;border:1px solid #ccd8df;padding:6px 11px;border-radius:7px;cursor:pointer}button:hover,button.active,#next{background:#056b65;color:white}button:disabled{opacity:.45}section{display:grid;grid-template-columns:minmax(0,var(--ratio,64%)) 1fr;gap:12px}article,aside,details{background:white;border-radius:10px;padding:14px;min-width:0}article{background:#192635;color:#d7edf6}article button{color:#223746}svg{width:100%;height:clamp(310px,50vh,680px);touch-action:none;background:#101d29}#prompt{background:#eff5f7;color:#112737;padding:10px;overflow-wrap:anywhere}h2{margin:0;color:#07665f;font-size:19px}p{margin:.65em 0}b{color:#087872}textarea,img{width:100%}#help{margin-top:12px}#help img{max-height:440px;object-fit:contain}summary{cursor:pointer}footer{position:sticky;bottom:0;background:#eef3f5}progress{accent-color:#087872}small{display:block} @media(max-width:820px){section{display:block}aside{margin-top:8px}#ratio{display:none}footer{position:static}}
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#183346;font:15px/1.55 system-ui}main{padding:14px;max-width:1550px;margin:auto;background:#eef3f5}main:fullscreen{overflow:auto}header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}header strong{font-size:20px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,select{background:white;border:1px solid #ccd8df;padding:6px 11px;border-radius:7px;cursor:pointer}button:hover,button.active,#next{background:#056b65;color:white}button:disabled{opacity:.45}section{display:grid;grid-template-columns:minmax(0,var(--ratio,64%)) 1fr;gap:12px}article,aside,details{background:white;border-radius:10px;padding:14px;min-width:0}article{background:#192635;color:#d7edf6}article button,article select{color:#223746}svg{width:100%;height:clamp(310px,50vh,680px);touch-action:none;background:#101d29}#prompt{background:#eff5f7;color:#112737;padding:10px;overflow-wrap:anywhere}h2{margin:0;color:#07665f;font-size:19px}p{margin:.65em 0}b{color:#087872}textarea,img{width:100%}#help{margin-top:12px}#help img{max-height:440px;object-fit:contain}summary{cursor:pointer}footer{position:sticky;bottom:0;background:#eef3f5}progress{accent-color:#087872}small{display:block} @media(max-width:820px){section{display:block}aside{margin-top:8px}#ratio{display:none}footer{position:static}}
 </style><main id=app><header><strong id=title></strong><progress id=progress></progress><span id=num></span><button id=full>全屏</button><select id=jump aria-label="步骤目录"></select><input type=range id=ratio min=42 max=73 value=64 aria-label="画布宽度"></header>
 <section><article><nav>模型空间 · 示意界面 <span id=layer></span></nav>
 <svg viewBox="0 0 640 410" id=screen></svg><div id=prompt></div>
@@ -13,7 +13,18 @@
 // MODEL
 const el=id=>document.getElementById(id),svg=el('screen'),key='edt5:'+course.id
 let mode=0,i=0,t=0,run=false,last=0,z=1,ox=0,oy=0,drag=null,url
-try{i=Math.min(course.steps.length-1,Math.max(0,Number(localStorage.getItem(key))||0))}catch{}
+const coords=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)
+if(!course.id||!Number.isFinite(course.scale)||course.scale<=0||!course.steps?.length)throw Error('请检查课程标识、比例和步骤')
+for(const [j,s] of course.steps.entries()){
+ if(!coords(s.at)||['title','goal','why','mouse','input','keys','result','prompt','layer','error'].some(k=>typeof s[k]!=='string'))throw Error('第 '+(j+1)+' 步缺少操作或坐标')
+}
+for(const a of [...(course.initial||[]),...course.steps.map(s=>s.add).filter(Boolean)]){
+ if(!a.key||!coords(a.a)||[a.b,a.r,a.arc].filter(x=>x!==undefined).length!==1||
+   (a.b!==undefined&&!coords(a.b))||(a.r!==undefined&&(!Number.isFinite(a.r)||a.r<=0))||
+   (a.arc!==undefined&&(!Array.isArray(a.arc)||a.arc.length!==3||!a.arc.every(Number.isFinite)||a.arc[0]<=0))||
+   (a.from&&(!coords(a.from)||a.b&&!coords(a.to))))throw Error('检查线段、圆、弧或位移数据')
+}
+try{const n=Number(localStorage.getItem(key));if(Number.isInteger(n)&&n>=0&&n<course.steps.length)i=n}catch{}
 const current=()=>course.steps[i],drafts=[]
 document.title=el('title').textContent=course.title
 course.steps.forEach((s,j)=>el('jump').add(new Option((j+1)+' '+s.title,j)))
@@ -33,7 +44,12 @@ function draw(){
  for(let n=0;n<410;n+=32)line([0,n],[640,n],'#1a2c3a')
  line([26,380],[68,380],'#ed7e74');line([26,380],[26,339],'#85dbad');txt(70,385,'X');txt(20,335,'Y')
  const lerp=(a,b,h)=>a.map((v,j)=>v+(b[j]-v)*h)
- if(!mode&&s.preview)line(xy(course.steps[i-1].preview?course.steps[i-2].at:course.steps[i-1].at),xy(s.at),'#d9e6ed',1,'4 5')
+ if(!mode&&s.preview){
+  let j=i-1
+  while(j>=0&&course.steps[j].preview)j--
+  const base=s.previewFrom||course.steps[j]?.at||[0,0]
+  line(xy(base),xy(lerp(course.steps[i-1]?.at||base,s.at,t)),'#d9e6ed',1,'4 5')
+ }
  const items=new Map((course.initial||[]).map(o=>[o.key,[o,-1]]))
  for(let j=0;j<=(mode<0?-1:mode>0?course.steps.length-1:i);j++){
  const u=course.steps[j]
@@ -41,39 +57,42 @@ function draw(){
  if(u.add)items.set(u.add.key,[u.add,j])
  }
  for(const [id,[a,j]] of items){
- const h=!mode&&j===i?t:1,c=!mode&&j===i?'#ffb356':a.color||'#67ebaf'
- const start=a.from?lerp(a.from,a.a,h):a.a,end=a.from?lerp(a.to,a.b,h):a.b?lerp(a.a,a.b,h):null
+ const h=!mode&&j===i?t:1,c=!mode&&j===i?'#ffb356':!mode&&s.selected?.includes(id)?'#84c7ff':a.color||'#67ebaf'
+ const start=a.from?lerp(a.from,a.a,h):a.a,end=a.from&&a.b?lerp(a.to,a.b,h):a.b?lerp(a.a,a.b,h):null
  if(a.arc){
  const [r,u,v]=a.arc
  const pts=Array.from({length:97},(_,n)=>{const w=(u+(v-u)*h*n/96)*Math.PI/180;return xy([start[0]+r*Math.cos(w),start[1]+r*Math.sin(w)]).join(',')})
- shape('polyline',{points:pts.join(' '),stroke:c,fill:'none','stroke-width':2})
- }else if(a.r){const [cx,cy]=xy(start);shape('circle',{cx,cy,r:k*a.r,stroke:c,fill:'none','stroke-width':2,pathLength:1,'stroke-dasharray':h+' 1'})}
- else line(xy(start),xy(end),c,2,a.dash||'')
- if(!mode&&j===i){const [x,y]=xy(start);txt(x,y+24,a.a.join(','));if(a.b){const [u,v]=xy(a.b);txt(u,v+23,a.b.join(','))}}
+ shape('polyline',{points:pts.join(' '),stroke:c,fill:'none','stroke-width':a.width||2,'stroke-dasharray':a.dash||''})
+ }else if(a.r){const [cx,cy]=xy(start);shape('circle',{cx,cy,r:k*a.r,stroke:c,fill:'none','stroke-width':a.width||2,...(h<1?{pathLength:1,'stroke-dasharray':h+' 1'}:{'stroke-dasharray':a.dash||''})})}
+ else line(xy(start),xy(end),c,a.width||2,a.dash||'')
+ if(!mode&&j===i){const [x,y]=xy(start);if(!a.from||h===1)txt(x,y+24,a.a.join(','));if(a.b){const [u,v]=xy(end);if(h===1)txt(u,v+23,a.b.join(','))}}
  }
  if(mode){
  txt(20,30,mode>0?'最终效果 · 返回本步继续':course.reference||'原题 · 空白模型')
  return
  }
- if(s.select){const [x,y]=xy(s.select[0]),[u,v]=xy(s.select[1]);shape('rect',{x,y,width:(u-x)*t,height:(v-y)*t,fill:'#509ee533',stroke:'#82caff'})}
- const [x,y]=xy(lerp(course.steps[i-1]?.at||[0,0],s.at,t))
+ if(s.select){const [x,y]=xy(s.select[0]),[u,v]=xy(s.select[1]);shape('rect',{x:x+Math.min(0,u-x)*t,y:y+Math.min(0,v-y)*t,width:Math.abs(u-x)*t,height:Math.abs(v-y)*t,fill:x<u?'#509ee533':'#36ab7d33',stroke:x<u?'#82caff':'#58cc96','stroke-dasharray':x<u?'':'6 3'})}
+ const [x,y]=xy(lerp(s.add?.from||course.steps[i-1]?.at||[0,0],s.at,t))
  line([x-28,y],[x+28,y],'white');line([x,y-28],[x,y+28],'white')
  shape('rect',{x:x-5,y:y-5,width:10,height:10,stroke:s.snap?'#8fff52':'white',fill:'none','stroke-width':2})
  if(s.click)shape('circle',{cx:x,cy:y,r:15-9*t,fill:'none',stroke:'#ffbf68'})
  const u=Math.min(466,Math.max(4,x+14)),v=Math.max(26,Math.min(392,y-20))
  shape('rect',{x:u-3,y:v-17,width:165,height:25,fill:'#254057'});txt(u,v,(s.snap||'')+' '+(s.input||s.keys),'#ffe1a1')
 }
-function loop(now){if(run){t=Math.min(1,t+Math.min(60,now-last)*Number(el('speed').value)/1250);draw();if(t===1)pause()}last=now;requestAnimationFrame(loop)}
+function loop(now){if(run){t=Math.min(1,t+Math.min(60,Math.max(0,now-last))*Number(el('speed').value)/1250);draw();if(t===1)pause()}last=now;requestAnimationFrame(loop)}
 function pause(){run=false;el('play').textContent=t===1?'再播放':'播放'}
 function view(m){
  mode=m;pause();draw()
  for(const [id,x] of [['ref',-1],['now',0],['end',1]])el(id).classList.toggle('active',x===mode)
+ el('layer').textContent=m?m>0?'成品预览':'原题预览':current().layer
  el('prompt').textContent=m?'预览中 · 点击本步返回':current().prompt
 }
 el('ref').onclick=()=>view(-1);el('end').onclick=()=>view(1);el('now').onclick=()=>view(0)
-function replay(){view(0);t=0;run=true;el('play').textContent='暂停';draw()}
+function replay(){view(0);t=0;last=performance.now();run=true;el('play').textContent='暂停';draw()}
 function go(n){
- if(n<0||n>=course.steps.length)return
+ if(!Number.isInteger(n)||n<0||n>=course.steps.length)return
+ const back=n<i
+ if(url){URL.revokeObjectURL(url);url=null;el('shot').removeAttribute('src')}
  i=n;const s=current()
  try{localStorage.setItem(key,i)}catch{}
  el('jump').value=i;el('progress').value=(i+1)/course.steps.length;el('num').textContent=(i+1)+' / '+course.steps.length
@@ -82,7 +101,7 @@ function go(n){
  for(const [title,v] of [['目标',s.goal],['原因',s.why],['鼠标',s.mouse],['键盘',s.input||'无'],['确认',s.keys],['结果',s.result],['排错',s.error]]){
  const p=document.createElement('p'),b=document.createElement('b');b.textContent=title+'　';p.append(b,v);el('guide').append(p)}
  el('prev').disabled=!i;el('next').disabled=i===course.steps.length-1;el('copy').disabled=!s.input
- el('status').textContent='';el('manual').hidden=el('help').hidden=el('shot').hidden=true;el('file').value='';el('questionText').value=drafts[i]||'';replay()
+ el('status').textContent='';el('manual').hidden=el('help').hidden=el('shot').hidden=true;el('file').value='';el('questionText').value=drafts[i]||'';if(back){t=1;view(0)}else replay()
 }
 el('prev').onclick=()=>go(i-1);el('next').onclick=()=>go(i+1);el('jump').onchange=e=>go(+e.target.value)
 el('play').onclick=()=>{if(mode)view(0);if(run)pause();else if(t>=1)replay();else{run=true;el('play').textContent='暂停'}}
@@ -92,7 +111,7 @@ function pos(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.ge
 svg.onpointerdown=e=>{if(!e.button){svg.setPointerCapture(e.pointerId);drag=pos(e)}}
 svg.onpointermove=e=>{if(drag&&e.buttons&1){const p=pos(e);ox+=p[0]-drag[0];oy+=p[1]-drag[1];drag=p;draw()}}
 svg.onpointerup=svg.onlostpointercapture=svg.onpointercancel=window.onblur=()=>drag=null
-svg.addEventListener('wheel',e=>{if(!drag||!(e.buttons&1))return;e.preventDefault();const [x,y]=drag=pos(e),n=Math.min(8,Math.max(.25,z*(e.deltaY<0?1.15:1/1.15)));ox=x-320-(x-320-ox)*n/z;oy=y-205-(y-205-oy)*n/z;z=n;draw()},{passive:false})
+svg.addEventListener('wheel',e=>{if(!drag||!(e.buttons&1)||!e.deltaY)return;e.preventDefault();const [x,y]=drag=pos(e),n=Math.min(8,Math.max(.25,z*(e.deltaY<0?1.15:1/1.15)));ox=x-320-(x-320-ox)*n/z;oy=y-205-(y-205-oy)*n/z;z=n;draw()},{passive:false})
 el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await el('app').requestFullscreen()}catch{el('status').textContent='请用浏览器独立打开'}}
 document.onfullscreenchange=()=>el('full').textContent=document.fullscreenElement?'退出全屏':'全屏'
 document.onkeydown=e=>{if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen()}

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "a",
+    "number": "1",
+    "kind": "choice",
+    "text": "对同型矩阵，哪一关系等价于秩相同？",
+    "options": [
+      "相似",
+      "等价",
+      "合同"
+    ],
+    "topic": "等价",
+    "origin": "original",
+    "difficulty": 1,
+    "load": 1,
+    "mistakes": true,
+    "gaps": false,
+    "answer": "B"
+  },
+  {
+    "id": "b",
+    "number": "2",
+    "kind": "fill",
+    "text": "若 $A$ 为三阶矩阵且 $r(A)=2$，则齐次方程组 $Ax=0$ 的基础解系含有 ___ 个向量。",
+    "topic": "秩",
+    "origin": "variant",
+    "difficulty": 2,
+    "load": 2,
+    "mistakes": true,
+    "gaps": true,
+    "answer": "1"
+  },
+  {
+    "id": "c",
+    "number": "3",
+    "kind": "long",
+    "text": "求特征多项式为 $t^2-3t+2$ 的二阶实矩阵的全部特征值。",
+    "topic": "特征值",
+    "origin": "original",
+    "difficulty": 3,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true,
+    "answer": "$1, 2$"
+  },
+  {
+    "id": "d",
+    "number": "4",
+    "kind": "proof",
+    "text": "已知 $B=AK$，证明 $r(B)\\leq r(A)$。",
+    "topic": "秩",
+    "origin": "variant",
+    "difficulty": 4,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true
+  }
+]

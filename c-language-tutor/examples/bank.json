@@ -1,0 +1,62 @@
+[
+  {
+    "id": "a",
+    "number": "1",
+    "kind": "choice",
+    "text": "按标准 C 计算，表达式 7 / 2 的值为",
+    "options": [
+      "3.5",
+      "3",
+      "4"
+    ],
+    "topic": "类型",
+    "origin": "original",
+    "difficulty": 1,
+    "load": 1,
+    "mistakes": true,
+    "gaps": false,
+    "answer": "B"
+  },
+  {
+    "id": "b",
+    "number": "2",
+    "kind": "fill",
+    "text": "程序段结束时，变量 x 的值为 ______。",
+    "code": "int a[] = {2, 5};\nint *p = a;\nint x = *(p + 1);",
+    "topic": "指针",
+    "origin": "variant",
+    "difficulty": 2,
+    "load": 2,
+    "mistakes": true,
+    "gaps": true,
+    "answer": "5"
+  },
+  {
+    "id": "c",
+    "number": "3",
+    "kind": "short",
+    "text": "调用 f(3) 时，函数 f 共进入几次？写出返回值。",
+    "code": "int f(int n) {\n    return n ? n + f(n-1) : 0;\n}",
+    "topic": "递归",
+    "origin": "original",
+    "difficulty": 3,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true,
+    "answer": "4 次，6"
+  },
+  {
+    "id": "d",
+    "number": "4",
+    "kind": "short",
+    "text": "数组 a 有 n 个元素，n 为正整数。下列循环意在将每个元素置零。只改循环条件。",
+    "code": "for (int i = 0; i <= n; ++i)\n    a[i] = 0;",
+    "topic": "数组",
+    "origin": "variant",
+    "difficulty": 4,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true,
+    "answer": "i < n"
+  }
+]

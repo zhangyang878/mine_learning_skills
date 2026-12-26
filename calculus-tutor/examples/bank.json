@@ -1,0 +1,58 @@
+[
+  {
+    "id": "a",
+    "number": "1",
+    "kind": "choice",
+    "text": "若函数在某点可导，则它在该点必然",
+    "options": [
+      "连续",
+      "取极值",
+      "导函数连续"
+    ],
+    "topic": "导数",
+    "origin": "original",
+    "difficulty": 1,
+    "load": 1,
+    "mistakes": true,
+    "gaps": false,
+    "answer": "A"
+  },
+  {
+    "id": "b",
+    "number": "2",
+    "kind": "fill",
+    "text": "计算 $\\lim_{x\\to 0}\\frac{1-\\cos x}{x^2}=$ ______ 。",
+    "topic": "极限",
+    "origin": "variant",
+    "difficulty": 2,
+    "load": 2,
+    "mistakes": true,
+    "gaps": true,
+    "answer": "$\\frac{1}{2}$"
+  },
+  {
+    "id": "c",
+    "number": "3",
+    "kind": "long",
+    "text": "求定积分 $\\int_0^1 2x e^{x^2}\\,dx$。",
+    "topic": "积分",
+    "origin": "original",
+    "difficulty": 3,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true,
+    "answer": "$e-1$"
+  },
+  {
+    "id": "d",
+    "number": "4",
+    "kind": "proof",
+    "text": "设 $f$ 在 $[0,1]$ 上连续，在 $(0,1)$ 内可导，且 $f(0)=f(1)$。证明存在 $\\xi\\in(0,1)$，使 $f'(\\xi)=0$。",
+    "topic": "中值定理",
+    "origin": "variant",
+    "difficulty": 4,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true
+  }
+]

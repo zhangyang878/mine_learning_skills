@@ -1,0 +1,58 @@
+[
+  {
+    "id": "a",
+    "number": "1",
+    "kind": "choice",
+    "text": "由前向后观察，两点正面投影重合，哪一点离观察者更近？",
+    "options": [
+      "更靠前的点",
+      "更靠后的点"
+    ],
+    "topic": "重影",
+    "origin": "original",
+    "difficulty": 1,
+    "load": 1,
+    "mistakes": true,
+    "gaps": false,
+    "answer": "A"
+  },
+  {
+    "id": "b",
+    "number": "2",
+    "kind": "fill",
+    "text": "物体长 60 mm，按 1∶2 绘制，在纸面上的长度为 ______ mm。",
+    "topic": "比例",
+    "origin": "variant",
+    "difficulty": 2,
+    "load": 2,
+    "mistakes": true,
+    "gaps": true,
+    "answer": "30"
+  },
+  {
+    "id": "c",
+    "number": "3",
+    "kind": "short",
+    "text": "点 $P(2,3,5)$ 在 $xy$ 平面上的正投影坐标是什么？",
+    "topic": "投影",
+    "origin": "original",
+    "difficulty": 3,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true,
+    "answer": "$(2,3,0)$"
+  },
+  {
+    "id": "d",
+    "number": "4",
+    "kind": "drawing",
+    "text": "边长 20 mm 的正方体有一个面平行于正面，底面水平。按 1∶1 补画三视图，视图间距取 10 mm。",
+    "topic": "三视图",
+    "origin": "variant",
+    "difficulty": 4,
+    "load": 4,
+    "mistakes": false,
+    "gaps": true,
+    "answer": "三个边长 20 mm 的正方形，主俯长对正，主左高平齐。"
+  }
+]
